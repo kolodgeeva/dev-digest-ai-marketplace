@@ -28,18 +28,6 @@ jobs:
       - name: Validate marketplace with Claude Code
         run: claude plugin validate .
 
-  build-site:
-    name: Build site
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # scripts/build-site-data.mjs reads full git history for the changelog
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
       - name: Build site data
         run: node scripts/build-site-data.mjs
 
