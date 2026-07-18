@@ -17,7 +17,8 @@ that file's own description for its exact contract.
 
 Spawn `researcher` (via the `Agent`/Task tool, or by asking directly) for "find out…",
 "research…", "where in the code…", "is there prior art for…" — anything that needs an answer
-grounded in what's actually in the repo or on the web, not a guess.
+grounded in what's actually in the repo or on the web, not a guess. From another plugin's
+agent, spawn it by its namespaced name, `research-tools:researcher`.
 
 Key behaviors to expect:
 

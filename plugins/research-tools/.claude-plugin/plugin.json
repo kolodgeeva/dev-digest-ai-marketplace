@@ -1,8 +1,15 @@
 {
   "name": "research-tools",
   "description": "Read-only research agent: finds facts in the codebase and on the web, with a structured, source-cited report.",
-  "version": "1.0.0",
-  "author": { "name": "Mariana Kolodzheieva", "email": "kolodgeeva@gmail.com" },
+  "version": "1.0.1",
+  "author": {
+    "name": "Mariana Kolodzheieva",
+    "email": "kolodgeeva@gmail.com"
+  },
   "license": "MIT",
-  "keywords": ["research", "read-only", "investigation"]
+  "keywords": [
+    "research",
+    "read-only",
+    "investigation"
+  ]
 }
