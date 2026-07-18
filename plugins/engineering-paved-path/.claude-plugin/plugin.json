@@ -1,0 +1,8 @@
+{
+  "name": "engineering-paved-path",
+  "description": "Shared engineering skills: React, Next.js, Fastify, backend/frontend architecture, testing, and security.",
+  "version": "1.0.0",
+  "author": { "name": "Mariana Kolodzheieva", "email": "kolodgeeva@gmail.com" },
+  "license": "MIT",
+  "keywords": ["react", "nextjs", "fastify", "architecture", "testing", "security"]
+}

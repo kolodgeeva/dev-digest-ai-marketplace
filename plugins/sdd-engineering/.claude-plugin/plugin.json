@@ -1,0 +1,13 @@
+{
+  "name": "sdd-engineering",
+  "description": "Spec-Driven Development pipeline: spec, plan, implement, review, verify.",
+  "version": "1.0.0",
+  "author": { "name": "Mariana Kolodzheieva", "email": "kolodgeeva@gmail.com" },
+  "license": "MIT",
+  "keywords": ["sdd", "spec-driven-development", "agents", "workflow"],
+  "dependencies": [
+    "engineering-paved-path@^1.0.0",
+    "research-tools@^1.0.0",
+    "architecture-review@^1.0.0"
+  ]
+}

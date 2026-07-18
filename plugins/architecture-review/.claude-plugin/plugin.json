@@ -1,0 +1,9 @@
+{
+  "name": "architecture-review",
+  "description": "Read-only architecture-review agent: onion-architecture layering (backend) and dependency direction (frontend), scoped to the current diff.",
+  "version": "1.0.0",
+  "author": { "name": "Mariana Kolodzheieva", "email": "kolodgeeva@gmail.com" },
+  "license": "MIT",
+  "keywords": ["architecture", "code-review", "onion-architecture", "read-only"],
+  "dependencies": ["engineering-paved-path@^1.0.0"]
+}

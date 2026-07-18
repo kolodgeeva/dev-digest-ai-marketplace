@@ -5,5 +5,22 @@
     "email": "kolodgeeva@gmail.com"
   },
   "description": "Marketplace of Claude Code plugins for dev-digest-ai",
-  "plugins": []
+  "plugins": [
+    {
+      "name": "engineering-paved-path",
+      "source": "./plugins/engineering-paved-path"
+    },
+    {
+      "name": "research-tools",
+      "source": "./plugins/research-tools"
+    },
+    {
+      "name": "architecture-review",
+      "source": "./plugins/architecture-review"
+    },
+    {
+      "name": "sdd-engineering",
+      "source": "./plugins/sdd-engineering"
+    }
+  ]
 }
