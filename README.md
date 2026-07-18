@@ -31,12 +31,12 @@ docs/                             # contributor-facing guidelines
 scripts/
   validate-marketplace.mjs          # dependency-free structural linter, also run in CI
   release.mjs                       # bump/tag/rollback tooling — see docs/RELEASES.md
-  build-site-data.mjs               # builds site/data/*.json from plugins/ for the catalog site
-site/                              # the catalog site itself (plain HTML/CSS/JS, no framework)
+  build-site-data.mjs               # builds site/public/data/*.json from plugins/ for the catalog site
+site/                              # the catalog site itself (React + Vite; `npm run dev` for local dev)
 design/catalog-prototype/          # visual/UX design reference the site is built from
 .github/workflows/
-  validate.yml                      # CI: linter + `claude plugin validate` on every PR
-  deploy-pages.yml                  # builds site data and deploys site/ to GitHub Pages on push to main
+  validate.yml                      # CI: linter + `claude plugin validate` + site build on every PR
+  deploy-pages.yml                  # builds site data, builds the site (`npm run build`), deploys to GitHub Pages on push to main
 CONTRIBUTING.md                   # how to add or change a plugin
 CODEOWNERS                        # review ownership
 MARKETPLACE-RESEARCH.md           # background research this setup is based on

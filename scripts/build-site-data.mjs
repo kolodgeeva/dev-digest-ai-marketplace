@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// Builds the static JSON the site (site/) reads at runtime. No dependencies —
-// Node built-ins only, same style as scripts/validate-marketplace.mjs. Runs in
-// CI before the site is deployed; safe to run locally too.
+// Builds the static JSON the site (site/, a Vite+React app) reads at runtime.
+// No dependencies — Node built-ins only, same style as
+// scripts/validate-marketplace.mjs. Runs in CI before the site is built;
+// safe to run locally too.
 //
 // Usage: node scripts/build-site-data.mjs
 //
-// Emits:
-//   site/data/index.json     — every plugin + skill/agent/command/hook/mcp item
-//   site/data/changelog.json — version history derived from git log
+// Emits (into site/public/data/ so `vite build` copies them into site/dist/data/):
+//   index.json     — every plugin + skill/agent/command/hook/mcp item
+//   changelog.json — version history derived from git log
 //
 // See docs/MARKETPLACE-SITE-SPEC.md for the schema this implements.
 
@@ -17,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SITE_DATA_DIR = join(ROOT, "site", "data");
+const SITE_DATA_DIR = join(ROOT, "site", "public", "data");
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
@@ -301,7 +302,7 @@ function main() {
   writeFileSync(join(SITE_DATA_DIR, "changelog.json"), JSON.stringify(changelog, null, 2) + "\n");
 
   console.log(
-    `OK — wrote site/data/index.json (${items.length} item(s) across ${localPluginNames.length} plugin(s)) and site/data/changelog.json (${changelog.length} entr${changelog.length === 1 ? "y" : "ies"}).`
+    `OK — wrote site/public/data/index.json (${items.length} item(s) across ${localPluginNames.length} plugin(s)) and site/public/data/changelog.json (${changelog.length} entr${changelog.length === 1 ? "y" : "ies"}).`
   );
 }
 
