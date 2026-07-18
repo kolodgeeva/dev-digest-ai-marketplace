@@ -30,15 +30,28 @@ plugins/<plugin-name>/
 
 ## plugin.json — recommended fields
 
-`license` (SPDX identifier, e.g. `MIT`), `homepage`, `repository`, `keywords`.
+`license` (SPDX identifier, e.g. `MIT`), `homepage`, `repository`, `keywords`, `dependencies` (see below).
 
 ## Dependency requirements
 
 - Plugins must not reference files outside their own directory (no `../`). Installed plugins are copied to a cache location; anything outside the plugin root won't be copied and will fail at runtime.
 - Use `${CLAUDE_PLUGIN_ROOT}` in hook commands and MCP server configs to reference files within the plugin's own installation directory.
 - Use `${CLAUDE_PLUGIN_DATA}` for state that must survive plugin updates.
-- If a plugin depends on another plugin in this marketplace or elsewhere, declare that dependency explicitly in the PR description — cross-marketplace dependencies must additionally be listed in `allowCrossMarketplaceDependenciesOn` in `marketplace.json`.
 - No embedded secrets or API keys in any config file. Reference environment variables instead.
+
+### Declaring a dependency on another plugin
+
+`dependencies` is a native `plugin.json` field — an **array of strings**, not an object map. Each entry is either a bare plugin name or `name@range` (SemVer range, e.g. `^1.0.0`):
+
+```json
+{
+  "dependencies": ["engineering-paved-path@^1.0.0", "research-tools"]
+}
+```
+
+`claude plugin validate` (including `--strict`) accepts both forms; prefer pinning a range so an incompatible major bump of the dependency doesn't silently break you. Use this whenever your plugin's agents/skills reference another plugin's skill by its namespaced name (`<plugin-name>:<skill-name>`) — see `sdd-engineering` and `architecture-review` for real examples, both of which depend on `engineering-paved-path` this way.
+
+Cross-marketplace dependencies (a plugin whose `source` points outside this marketplace) must additionally be listed in `allowCrossMarketplaceDependenciesOn` in `marketplace.json`; an in-marketplace dependency (another `plugins/<name>` in this same repo) does not need that extra entry. Either way, call out the dependency explicitly in the PR description so review can check the target plugin actually ships what you're relying on.
 
 ## Before opening a PR
 
