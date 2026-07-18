@@ -1,0 +1,50 @@
+# Plugin Guidelines
+
+Rules for any plugin submitted to this marketplace. See `MARKETPLACE-RESEARCH.md` at the repo root for the full background research this is distilled from.
+
+## Directory layout
+
+```
+plugins/<plugin-name>/
+├── .claude-plugin/
+│   └── plugin.json       # ONLY plugin.json goes here — anything else silently fails to load
+├── skills/                # optional
+│   └── <skill-name>/SKILL.md
+├── agents/                 # optional
+├── commands/                # optional
+├── hooks/
+│   └── hooks.json          # optional
+└── .mcp.json                # optional
+```
+
+`<plugin-name>` must be kebab-case (lowercase letters, digits, hyphens only) and match the `name` field in both `plugin.json` and the marketplace entry. Non-kebab-case names are rejected by the official marketplace sync even though Claude Code itself tolerates them.
+
+## plugin.json — required fields
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | string | kebab-case, matches directory name and marketplace entry |
+| `description` | string | One sentence, shown in marketplace listings |
+| `version` | string | SemVer (`MAJOR.MINOR.PATCH`) — see `RELEASES.md` |
+| `author` | object | `{ name, email? }` |
+
+## plugin.json — recommended fields
+
+`license` (SPDX identifier, e.g. `MIT`), `homepage`, `repository`, `keywords`.
+
+## Dependency requirements
+
+- Plugins must not reference files outside their own directory (no `../`). Installed plugins are copied to a cache location; anything outside the plugin root won't be copied and will fail at runtime.
+- Use `${CLAUDE_PLUGIN_ROOT}` in hook commands and MCP server configs to reference files within the plugin's own installation directory.
+- Use `${CLAUDE_PLUGIN_DATA}` for state that must survive plugin updates.
+- If a plugin depends on another plugin in this marketplace or elsewhere, declare that dependency explicitly in the PR description — cross-marketplace dependencies must additionally be listed in `allowCrossMarketplaceDependenciesOn` in `marketplace.json`.
+- No embedded secrets or API keys in any config file. Reference environment variables instead.
+
+## Before opening a PR
+
+1. Run `node scripts/validate-marketplace.mjs` locally — it must pass.
+2. Run `claude plugin validate ./plugins/<plugin-name>`.
+3. Test the plugin locally: `claude --plugin-dir ./plugins/<plugin-name>`.
+4. Fill out the PR template checklist.
+
+See `SECURITY.md` for the permissions and review bar, and `RELEASES.md` for how versions and updates are handled after merge.
