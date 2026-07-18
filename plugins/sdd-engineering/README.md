@@ -52,7 +52,9 @@ research-tools:researcher ──(facts, prior art)──┐
    - **Build/runtime smoke gate** — a real build (frontend) and/or boot-smoke (backend); this
      is the gate most likely to catch what typecheck and unit tests miss.
    - **`plan-verifier`** runs last, closing the spec→plan→code loop.
-4. **Offer `/workflow-retro`** after the run, to log what happened for next time.
+4. **Offer `/workflow-retro`** after the run, to log what happened for next time — or pass
+   `--retro` to `/run-plan` to have it run automatically as the run's last step (useful for
+   unattended/batched runs).
 
 This plugin does not ship a dedicated test-authoring agent — the plan's `[TEST-*]` tasks are
 left for you (or your own test-authoring agent/workflow) to implement; `plan-verifier` will

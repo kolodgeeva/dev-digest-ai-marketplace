@@ -3,6 +3,13 @@
 All notable changes to this plugin are documented here. Versions follow SemVer — see the
 marketplace's `docs/RELEASES.md` for the bump/tag/rollback process.
 
+## [1.1.0] - 2026-07-18
+
+### Added
+- `run-plan` gains an optional `--retro` flag: runs `workflow-retro` itself as the run's last
+  step instead of merely offering it. Backward compatible — omitting the flag keeps the old
+  offer-only behavior.
+
 ## [1.0.0] - 2026-07-18
 
 ### Added
