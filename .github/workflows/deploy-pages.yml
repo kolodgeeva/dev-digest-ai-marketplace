@@ -15,7 +15,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  validate:
+    name: Validate marketplace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run structural linter
+        run: node scripts/validate-marketplace.mjs
+
+      - name: Install Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Validate marketplace with Claude Code
+        run: claude plugin validate .
+
+  build-site:
+    name: Build site
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,9 +47,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-
-      - name: Validate marketplace
-        run: node scripts/validate-marketplace.mjs
 
       - name: Build site data
         run: node scripts/build-site-data.mjs
@@ -47,7 +66,7 @@ jobs:
           path: site/dist
 
   deploy:
-    needs: build
+    needs: [validate, build-site]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
