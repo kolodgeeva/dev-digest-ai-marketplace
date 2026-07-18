@@ -1,0 +1,687 @@
+<title>SDD Engineering Suite — Dependency Graph</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --bg-panel: #10161e;
+    --bg-card: #151d27;
+    --line: #2a3542;
+    --line-strong: #46586c;
+    --ink: #e8edf4;
+    --muted: #93a4b5;
+    --muted-2: #66798c;
+    --accent-umbrella: #6ea8fe;
+    --accent-umbrella-ink: #dce8ff;
+    --accent-dep: #f0b45f;
+    --accent-dep-ink: #3a2a10;
+    --accent-warn: #f0b45f;
+    --chip-bg: #1c2530;
+    --radius: 7px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", "Consolas", monospace;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f3f5f8;
+      --bg-panel: #ffffff;
+      --bg-card: #ffffff;
+      --line: #d8e0e8;
+      --line-strong: #aebccb;
+      --ink: #10161e;
+      --muted: #4d5b6a;
+      --muted-2: #6b7a89;
+      --accent-umbrella: #2f6fed;
+      --accent-umbrella-ink: #0d2e79;
+      --accent-dep: #b06a0f;
+      --accent-dep-ink: #4a2e05;
+      --accent-warn: #b06a0f;
+      --chip-bg: #eef2f6;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0f14;
+    --bg-panel: #10161e;
+    --bg-card: #151d27;
+    --line: #2a3542;
+    --line-strong: #46586c;
+    --ink: #e8edf4;
+    --muted: #93a4b5;
+    --muted-2: #66798c;
+    --accent-umbrella: #6ea8fe;
+    --accent-umbrella-ink: #dce8ff;
+    --accent-dep: #f0b45f;
+    --accent-dep-ink: #3a2a10;
+    --accent-warn: #f0b45f;
+    --chip-bg: #1c2530;
+  }
+  :root[data-theme="light"] {
+    --bg: #f3f5f8;
+    --bg-panel: #ffffff;
+    --bg-card: #ffffff;
+    --line: #d8e0e8;
+    --line-strong: #aebccb;
+    --ink: #10161e;
+    --muted: #4d5b6a;
+    --muted-2: #6b7a89;
+    --accent-umbrella: #2f6fed;
+    --accent-umbrella-ink: #0d2e79;
+    --accent-dep: #b06a0f;
+    --accent-dep-ink: #4a2e05;
+    --accent-warn: #b06a0f;
+    --chip-bg: #eef2f6;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 2.75rem 1.5rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+    margin: 0 0 0.6rem;
+  }
+  h1 {
+    font-size: clamp(26px, 4vw, 36px);
+    line-height: 1.1;
+    font-weight: 700;
+    margin: 0 0 0.65rem;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  .dek {
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 62ch;
+    margin: 0;
+  }
+  .dek code, .repo-strip code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    background: var(--chip-bg);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+  }
+
+  .repo-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .repo-strip .arrow { color: var(--muted-2); }
+
+  /* ---- graph ---- */
+  .graph-wrap {
+    position: relative;
+    background:
+      radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0/22px 22px,
+      var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 3.5rem 2.25rem 3rem;
+  }
+  #edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .edge {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1.6;
+    transition: stroke 0.15s ease, stroke-width 0.15s ease, opacity 0.15s ease;
+  }
+  .edge.dashed { stroke-dasharray: 5 5; }
+  .edge.warn { stroke: var(--accent-warn); }
+  .edge.dimmed { opacity: 0.22; }
+  .edge.lit { stroke: var(--accent-umbrella); stroke-width: 2.2; opacity: 1; }
+  .edge.lit.warn { stroke: var(--accent-warn); }
+
+  .edge-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg-panel);
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  }
+  .edge-label.warn { color: var(--accent-warn); border-color: var(--accent-warn); }
+  .edge-label.dimmed { opacity: 0.35; }
+  .edge-label.lit { color: var(--accent-umbrella); border-color: var(--accent-umbrella); }
+  .edge-label.lit.warn { color: var(--accent-warn); border-color: var(--accent-warn); }
+
+  .tier { position: relative; z-index: 1; display: flex; justify-content: center; }
+  .tier-top { margin-bottom: 5.5rem; }
+  .tier-bottom {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(200px, 250px));
+    gap: 2.75rem;
+    justify-content: center;
+  }
+
+  .node {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.15rem 1.25rem 1.25rem;
+    width: 100%;
+    max-width: 300px;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .node:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+  .node--umbrella { max-width: 340px; border-color: var(--accent-umbrella); border-width: 1.5px; }
+  .node--umbrella .node-eyebrow { color: var(--accent-umbrella); }
+  .node--dep .node-eyebrow { color: var(--accent-dep); }
+
+  .node-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 0.35rem;
+  }
+  .node-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .node-title {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 16.5px;
+    color: var(--ink);
+  }
+  .node--umbrella .node-title { font-size: 18px; }
+  .version-chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--chip-bg);
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+    white-space: nowrap;
+  }
+
+  .node-group { margin-bottom: 0.6rem; }
+  .node-group:last-of-type { margin-bottom: 0; }
+  .node-group-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted-2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 0.3rem;
+  }
+  .node-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+  .node-list li {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .node-list li span.role {
+    font-family: var(--font-sans);
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .node-footer {
+    margin-top: 0.85rem;
+    padding-top: 0.7rem;
+    border-top: 1px dashed var(--line);
+    font-size: 12px;
+    color: var(--muted-2);
+  }
+  .node-footer.warn { color: var(--accent-warn); }
+  .node-footer strong { color: inherit; font-weight: 600; }
+
+  /* ---- legend ---- */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: -1.25rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.5rem; }
+  .legend-item i.line { display: inline-block; width: 26px; height: 0; border-top: 1.8px solid var(--line-strong); }
+  .legend-item i.line.dashed { border-top-style: dashed; border-top-color: var(--accent-warn); }
+  .legend-item i.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .legend-item i.dot.umbrella { background: var(--accent-umbrella); }
+  .legend-item i.dot.dep { background: var(--accent-dep); }
+
+  /* ---- pipeline ---- */
+  .section-head { margin-bottom: 1.1rem; }
+  .section-head h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 0.3rem;
+    text-wrap: balance;
+  }
+  .section-head p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 68ch; line-height: 1.5; }
+
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+  }
+  .flow-step {
+    flex: 0 0 auto;
+    min-width: 148px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.8rem 0.9rem;
+  }
+  .flow-step .step-n {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted-2);
+    margin: 0 0 0.25rem;
+  }
+  .flow-step .step-name {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13.5px;
+    margin: 0 0 0.3rem;
+  }
+  .flow-step .step-desc { font-size: 12px; color: var(--muted); line-height: 1.4; margin: 0; }
+  .flow-step.external { border-color: var(--accent-dep); border-style: dashed; }
+  .flow-step.external .step-src {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 10.5px;
+    color: var(--accent-dep);
+    font-family: var(--font-mono);
+  }
+  .flow-arrow {
+    flex: 0 0 auto;
+    width: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted-2);
+    font-size: 16px;
+  }
+  .flow-note { margin: 0.9rem 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .flow-note code { font-family: var(--font-mono); background: var(--chip-bg); padding: 0.08em 0.35em; border-radius: 4px; }
+
+  /* ---- excluded ---- */
+  .excluded ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .excluded li {
+    font-size: 12.5px;
+    color: var(--muted);
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+  }
+
+  @media (max-width: 640px) {
+    .tier-bottom { grid-template-columns: minmax(0, 300px); }
+    .tier-top { margin-bottom: 4rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .node, .flow-step { animation: rise 0.5s ease both; }
+    .node--umbrella { animation-delay: 0s; }
+    .tier-bottom .node:nth-child(1) { animation-delay: 0.07s; }
+    .tier-bottom .node:nth-child(2) { animation-delay: 0.14s; }
+    .tier-bottom .node:nth-child(3) { animation-delay: 0.21s; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<main>
+  <header>
+    <p class="eyebrow">SDD Engineering Suite · dev-digest-ai-marketplace</p>
+    <h1>Dependency graph — four plugins, one pipeline</h1>
+    <p class="dek">
+      What gets extracted from <code>kolodgeeva/dev-digest</code>'s <code>.claude/</code> and how the
+      four plugins depend on each other once they land in this marketplace. Hover a node to trace its edges.
+    </p>
+    <div class="repo-strip">
+      <code>kolodgeeva/dev-digest</code>
+      <span class="arrow">──extract──▶</span>
+      <code>dev-digest-ai-marketplace / plugins/</code>
+    </div>
+  </header>
+
+  <section class="graph-wrap" id="graphWrap">
+    <svg id="edges"></svg>
+
+    <div class="tier tier-top">
+      <article class="node node--umbrella" id="node-sdd">
+        <p class="node-eyebrow">Umbrella plugin</p>
+        <div class="node-title-row">
+          <span class="node-title">sdd-engineering</span>
+          <span class="version-chip">v1.0.0</span>
+        </div>
+        <div class="node-group">
+          <p class="node-group-label">Agents</p>
+          <ul class="node-list">
+            <li>spec-creator <span class="role">— writes specs/</span></li>
+            <li>implementation-planner <span class="role">— writes plans/</span></li>
+            <li>implementer <span class="role">— builds a slice</span></li>
+            <li>plan-verifier <span class="role">— traceability gate</span></li>
+          </ul>
+        </div>
+        <div class="node-group">
+          <p class="node-group-label">Skills</p>
+          <ul class="node-list">
+            <li>run-plan <span class="role">— execution runner</span></li>
+            <li>workflow-retro <span class="role">— retrospective</span></li>
+          </ul>
+        </div>
+        <div class="node-group">
+          <p class="node-group-label">Docs (required)</p>
+          <ul class="node-list">
+            <li>README.md <span class="role">— how the pipeline fits</span></li>
+            <li>CHANGELOG.md <span class="role">— this plugin's releases</span></li>
+          </ul>
+        </div>
+        <div class="node-footer"><strong>Depends on all three below</strong> — ^1.0.0 each</div>
+      </article>
+    </div>
+
+    <div class="tier tier-bottom">
+      <article class="node node--dep" id="node-paved">
+        <p class="node-eyebrow">Dependency plugin</p>
+        <div class="node-title-row">
+          <span class="node-title">engineering-<br />paved-path</span>
+          <span class="version-chip">v1.0.0</span>
+        </div>
+        <div class="node-group">
+          <p class="node-group-label">Skills (7)</p>
+          <ul class="node-list">
+            <li>react-best-practices</li>
+            <li>next-best-practices</li>
+            <li>fastify-best-practices</li>
+            <li>onion-architecture</li>
+            <li>frontend-architecture</li>
+            <li>react-testing-library</li>
+            <li>security</li>
+          </ul>
+        </div>
+        <div class="node-footer">No dependencies</div>
+      </article>
+
+      <article class="node node--dep" id="node-research">
+        <p class="node-eyebrow">Dependency plugin</p>
+        <div class="node-title-row">
+          <span class="node-title">research-tools</span>
+          <span class="version-chip">v1.0.0</span>
+        </div>
+        <div class="node-group">
+          <p class="node-group-label">Agent</p>
+          <ul class="node-list">
+            <li>researcher <span class="role">— read-only, code + web</span></li>
+          </ul>
+        </div>
+        <div class="node-footer">No dependencies</div>
+      </article>
+
+      <article class="node node--dep" id="node-arch">
+        <p class="node-eyebrow">Dependency plugin</p>
+        <div class="node-title-row">
+          <span class="node-title">architecture-<br />review</span>
+          <span class="version-chip">v1.0.0</span>
+        </div>
+        <div class="node-group">
+          <p class="node-group-label">Agent</p>
+          <ul class="node-list">
+            <li>architecture-reviewer <span class="role">— read-only, layering</span></li>
+          </ul>
+        </div>
+        <div class="node-footer warn">Depends on engineering-paved-path — <strong>open question</strong></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="legend">
+    <span class="legend-item"><i class="line"></i> confirmed dependency</span>
+    <span class="legend-item"><i class="line dashed"></i> open question, not yet confirmed</span>
+    <span class="legend-item"><i class="dot umbrella"></i> umbrella plugin</span>
+    <span class="legend-item"><i class="dot dep"></i> dependency plugin</span>
+  </section>
+
+  <section class="pipeline">
+    <div class="section-head">
+      <h2>Inside sdd-engineering: the pipeline it actually runs</h2>
+      <p>The dependency graph above is packaging. This is the runtime call sequence — what one <code style="font-family:var(--font-mono)">run-plan</code> invocation walks through, one specify-then-build feature at a time.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <p class="step-n">manual</p>
+        <p class="step-name">spec-creator</p>
+        <p class="step-desc">Interviews, writes specs/&lt;slug&gt;.md, EARS acceptance criteria.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <p class="step-n">manual</p>
+        <p class="step-name">implementation-planner</p>
+        <p class="step-desc">Turns the approved spec into plans/&lt;slug&gt;.md, file-owned slices.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <p class="step-n">run-plan</p>
+        <p class="step-name">implementer ×N</p>
+        <p class="step-desc">Parallel, non-overlapping slices build the plan.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step external">
+        <p class="step-n">run-plan</p>
+        <p class="step-name">architecture-reviewer</p>
+        <p class="step-desc">Read-only layering gate; fix-iterate until clean.</p>
+        <span class="step-src">from architecture-review</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <p class="step-n">run-plan</p>
+        <p class="step-name">plan-verifier</p>
+        <p class="step-desc">spec → plan → code traceability, the final gate.</p>
+      </div>
+    </div>
+    <p class="flow-note">
+      <code>run-plan</code> automates implement → review/fix-iterate → verify only — spec and plan
+      creation stay manual, matching the source <code>sdd</code> skill's design. Run
+      <code>workflow-retro</code> right after, to log agents/tokens/rounds for next time.
+    </p>
+  </section>
+
+  <section class="excluded">
+    <div class="section-head">
+      <h2>Left behind in dev-digest — not carried over</h2>
+    </div>
+    <ul>
+      <li>Product specs</li>
+      <li>Secrets / .env</li>
+      <li>Eval result caches</li>
+      <li>DevDigest-specific paths &amp; instructions</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  var wrap = document.getElementById('graphWrap');
+  var svg = document.getElementById('edges');
+  var NS = 'http://www.w3.org/2000/svg';
+
+  var sdd = document.getElementById('node-sdd');
+  var paved = document.getElementById('node-paved');
+  var research = document.getElementById('node-research');
+  var arch = document.getElementById('node-arch');
+
+  var edgeDefs = [
+    { id: 'e-sdd-paved', from: sdd, to: paved, mode: 'bottom-top', label: '^1.0.0', warn: false },
+    { id: 'e-sdd-research', from: sdd, to: research, mode: 'bottom-top', label: '^1.0.0', warn: false },
+    { id: 'e-sdd-arch', from: sdd, to: arch, mode: 'bottom-top', label: '^1.0.0', warn: false },
+    { id: 'e-arch-paved', from: arch, to: paved, mode: 'side-arc', label: '^1.0.0 · open question', warn: true, dashed: true }
+  ];
+
+  var labelEls = [];
+
+  function rectRel(el) {
+    var r = el.getBoundingClientRect();
+    var w = wrap.getBoundingClientRect();
+    return { left: r.left - w.left, top: r.top - w.top, right: r.right - w.left, bottom: r.bottom - w.top, width: r.width, height: r.height, cx: r.left - w.left + r.width / 2, cy: r.top - w.top + r.height / 2 };
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function buildPath(def) {
+    var f = rectRel(def.from), t = rectRel(def.to);
+    var d, start, end;
+    if (def.mode === 'bottom-top') {
+      var x1 = clamp(t.cx, f.left + 18, f.right - 18);
+      start = { x: x1, y: f.bottom };
+      end = { x: t.cx, y: t.top };
+      var mid = (start.y + end.y) / 2;
+      d = 'M ' + start.x + ' ' + start.y + ' C ' + start.x + ' ' + mid + ', ' + end.x + ' ' + mid + ', ' + end.x + ' ' + end.y;
+    } else {
+      // side-arc: bow to the right, clear of any node in between
+      var allRects = [rectRel(sdd), rectRel(paved), rectRel(research), rectRel(arch)];
+      var maxRight = Math.max.apply(null, allRects.map(function (r) { return r.right; }));
+      var bow = maxRight + 46;
+      start = { x: f.right, y: f.cy };
+      end = { x: t.right, y: t.cy };
+      d = 'M ' + start.x + ' ' + start.y + ' C ' + bow + ' ' + start.y + ', ' + bow + ' ' + end.y + ', ' + end.x + ' ' + end.y;
+    }
+    return d;
+  }
+
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    labelEls.forEach(function (l) { l.remove(); });
+    labelEls = [];
+
+    var defsEl = document.createElementNS(NS, 'defs');
+    ['arrow', 'arrow-warn'].forEach(function (id) {
+      var marker = document.createElementNS(NS, 'marker');
+      marker.setAttribute('id', id);
+      marker.setAttribute('viewBox', '0 0 10 10');
+      marker.setAttribute('refX', '8.5');
+      marker.setAttribute('refY', '5');
+      marker.setAttribute('markerWidth', '7');
+      marker.setAttribute('markerHeight', '7');
+      marker.setAttribute('orient', 'auto-start-reverse');
+      var path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+      path.setAttribute('fill', id === 'arrow-warn' ? 'var(--accent-warn)' : 'var(--line-strong)');
+      marker.appendChild(path);
+      defsEl.appendChild(marker);
+    });
+    svg.appendChild(defsEl);
+
+    edgeDefs.forEach(function (def) {
+      var d = buildPath(def);
+      var path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('id', def.id);
+      path.setAttribute('class', 'edge' + (def.dashed ? ' dashed' : '') + (def.warn ? ' warn' : ''));
+      path.setAttribute('marker-end', 'url(#' + (def.warn ? 'arrow-warn' : 'arrow') + ')');
+      path.dataset.from = def.from.id;
+      path.dataset.to = def.to.id;
+      svg.appendChild(path);
+
+      var len = path.getTotalLength();
+      var mid = path.getPointAtLength(len / 2);
+      var label = document.createElement('div');
+      label.className = 'edge-label' + (def.warn ? ' warn' : '');
+      label.textContent = def.label;
+      label.style.left = mid.x + 'px';
+      label.style.top = mid.y + 'px';
+      label.dataset.from = def.from.id;
+      label.dataset.to = def.to.id;
+      wrap.appendChild(label);
+      labelEls.push(label);
+    });
+  }
+
+  function setHighlight(nodeId, on) {
+    var edges = svg.querySelectorAll('.edge');
+    var anyMatch = false;
+    edges.forEach(function (e) {
+      if (e.dataset.from === nodeId || e.dataset.to === nodeId) anyMatch = true;
+    });
+    edges.forEach(function (e) {
+      var match = e.dataset.from === nodeId || e.dataset.to === nodeId;
+      e.classList.toggle('lit', on && match);
+      e.classList.toggle('dimmed', on && anyMatch && !match);
+    });
+    labelEls.forEach(function (l) {
+      var match = l.dataset.from === nodeId || l.dataset.to === nodeId;
+      l.classList.toggle('lit', on && match);
+      l.classList.toggle('dimmed', on && anyMatch && !match);
+    });
+  }
+
+  [sdd, paved, research, arch].forEach(function (node) {
+    node.addEventListener('mouseenter', function () { setHighlight(node.id, true); });
+    node.addEventListener('mouseleave', function () { setHighlight(node.id, false); });
+  });
+
+  var ro = new ResizeObserver(function () { draw(); });
+  ro.observe(wrap);
+  window.addEventListener('load', draw);
+  draw();
+  setTimeout(draw, 60);
+})();
+</script>
