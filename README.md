@@ -16,7 +16,7 @@ A [Claude Code](https://code.claude.com) plugin marketplace: a catalog of plugin
 /plugin install <plugin-name>@dev-digest-ai-marketplace
 ```
 
-See what's available by browsing `plugins/` in this repo or via `/plugin marketplace list` after adding it.
+Browse what's available at the [catalog site](https://kolodgeeva.github.io/dev-digest-ai-marketplace/) (search, filters, per-item docs, changelog), in `plugins/` in this repo, or via `/plugin marketplace list` after adding it.
 
 ## Repository layout
 
@@ -27,10 +27,16 @@ docs/                             # contributor-facing guidelines
   PLUGIN-GUIDELINES.md              # plugin structure, manifest, dependency rules
   SECURITY.md                       # permissions, secrets policy, script review bar
   RELEASES.md                       # SemVer, tagging, update/rollback flow
+  MARKETPLACE-SITE-SPEC.md          # spec for the catalog site below
 scripts/
   validate-marketplace.mjs          # dependency-free structural linter, also run in CI
   release.mjs                       # bump/tag/rollback tooling — see docs/RELEASES.md
-.github/workflows/validate.yml    # CI: linter + `claude plugin validate` on every PR
+  build-site-data.mjs               # builds site/data/*.json from plugins/ for the catalog site
+site/                              # the catalog site itself (plain HTML/CSS/JS, no framework)
+design/catalog-prototype/          # visual/UX design reference the site is built from
+.github/workflows/
+  validate.yml                      # CI: linter + `claude plugin validate` on every PR
+  deploy-pages.yml                  # builds site data and deploys site/ to GitHub Pages on push to main
 CONTRIBUTING.md                   # how to add or change a plugin
 CODEOWNERS                        # review ownership
 MARKETPLACE-RESEARCH.md           # background research this setup is based on
