@@ -1,0 +1,6 @@
+# Catch-all — every change needs a review from the marketplace owner unless a
+# more specific rule below matches.
+*                       @kolodgeeva
+
+# Per-plugin ownership goes here as plugins are added, e.g.:
+# /plugins/example-plugin/  @some-contributor

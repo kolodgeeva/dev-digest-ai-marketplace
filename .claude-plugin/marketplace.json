@@ -1,0 +1,9 @@
+{
+  "name": "dev-digest-ai-marketplace",
+  "owner": {
+    "name": "Mariana Kolodzheieva",
+    "email": "kolodgeeva@gmail.com"
+  },
+  "description": "Marketplace of Claude Code plugins for dev-digest-ai",
+  "plugins": []
+}
