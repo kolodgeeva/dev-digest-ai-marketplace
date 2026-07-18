@@ -48,3 +48,11 @@ plugins/<plugin-name>/
 4. Fill out the PR template checklist.
 
 See `SECURITY.md` for the permissions and review bar, and `RELEASES.md` for how versions and updates are handled after merge.
+
+## How your plugin shows up on the catalog site
+
+`scripts/build-site-data.mjs` builds the catalog for `site/` (see `docs/MARKETPLACE-SITE-SPEC.md`) from this directory layout:
+
+- The plugin itself, each `skills/<name>/SKILL.md`, and each `agents/*.md` / `commands/*.md` file become their own catalog entry, using that file's frontmatter `description:` line and the body as the entry's documentation.
+- `hooks/hooks.json`, if present, becomes a single `hook` entry per plugin (not one per matcher/hook) — there's no per-hook documentation convention, so keep the important behavior explained in the plugin's README.
+- `mcpServers`, whether declared inline in `plugin.json` or in a sibling `.mcp.json` file, becomes one `mcp` entry per server key — again with no per-field description, so document server behavior in the README.
