@@ -4,7 +4,7 @@ body { font-family: 'IBM Plex Sans', system-ui, sans-serif; -webkit-font-smoothi
 ::selection { background: color-mix(in oklab, var(--accent) 40%, transparent); }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-input, button, select { font-family: inherit; }
+input, button, select { font-family: inherit; color: inherit; }
 .mono { font-family: 'IBM Plex Mono', monospace; }
 
 @keyframes pop { from { transform: translateY(8px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
