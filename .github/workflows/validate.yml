@@ -27,3 +27,14 @@ jobs:
 
       - name: Validate marketplace with Claude Code
         run: claude plugin validate . --strict
+
+      - name: Build site data
+        run: node scripts/build-site-data.mjs
+
+      - name: Install site dependencies
+        run: npm ci
+        working-directory: site
+
+      - name: Build site
+        run: npm run build
+        working-directory: site

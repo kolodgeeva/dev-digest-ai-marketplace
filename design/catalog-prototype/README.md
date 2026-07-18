@@ -12,6 +12,6 @@ This is the visual/UX design source for the marketplace site described in `docs/
 
 ## How this maps to `site/`
 
-`site/` is a from-scratch, dependency-free, vanilla HTML/CSS/JS implementation of the same design — same colors, typography, layout, screens, and copy — built to actually run as a static GitHub Pages site with no framework and no proprietary runtime, wired to real data generated from `plugins/` at CI time (see `docs/MARKETPLACE-SITE-SPEC.md`). It intentionally does not carry over the demo plugin data here; production starts from whatever is actually registered in `.claude-plugin/marketplace.json`.
+`site/` is a from-scratch implementation of the same design — same colors, typography, layout, screens, and copy — built to actually run as a static GitHub Pages site (React + Vite, no proprietary runtime), wired to real data generated from `plugins/` at CI time (see `docs/MARKETPLACE-SITE-SPEC.md`). It intentionally does not carry over the demo plugin data here; production starts from whatever is actually registered in `.claude-plugin/marketplace.json`.
 
 If the design changes, update this reference first, then port the change into `site/`.
